@@ -2,6 +2,7 @@ import type { Delivery, Origin, Source } from "../exchange/delivery.js";
 import { distinct,order } from "./check.js";
 import { findEdition,type Policy } from "./catalogue.js";
 import { filing,reference,scope,type Filing,type Grant,type Hold } from "./filings.js";
+import { equipmentRowKind, readEquipment, type EquipmentRegistry } from "./equipment.js";
 
 interface Reported {
   file:string; partner:string|null; delivery:string|null; received:number|null;
@@ -61,6 +62,7 @@ function qualified(policy:Policy,deliveries:Delivery[]) {
   const areas=new Set(policy.rooms.map(room=>room.district));
   for (const delivery of deliveries) for (const row of delivery.entries) {
     const minute=delivery.header!.received;
+    if (equipmentRowKind(row.cells)) continue; // parsed by the equipment exchange
     let value:Filing|null=null;
     try {
       value=filing(row,minute);
@@ -107,6 +109,8 @@ function contests(entries:Filing[]) {
 export function replay(policy:Policy,files:Source[],cutoff:number) {
   const received=receive(policy,files,cutoff);
   const {rows,decisions}=qualified(policy,received.valid);
+  const equipment: EquipmentRegistry = readEquipment(policy, received.valid);
+  for (const decision of equipment.decisions) decisions.push(decision as Disposition);
   const races=contests(rows);
   const state=new Map<string,Position>();
   for (const row of rows) {
@@ -131,7 +135,10 @@ export function replay(policy:Policy,files:Source[],cutoff:number) {
   const current=[...state.values()].flatMap(row=>row.live?[row.live]:[]);
   return {sources:received.all,loose:received.loose,decisions,
     grants:current.filter((row):row is Grant=>row.kind==="grant"),
-    holds:current.filter((row):row is Hold=>row.kind==="hold")};
+    holds:current.filter((row):row is Hold=>row.kind==="hold"),
+    equipment,
+    /** Alias for callers that think of the equipment register as devices. */
+    devices: equipment};
 }
 
 export type Registry=ReturnType<typeof replay>;

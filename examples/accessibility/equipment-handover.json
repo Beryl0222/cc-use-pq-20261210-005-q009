@@ -1,0 +1,15 @@
+{
+  "schema": "screening-handover/1",
+  "file": "Equipment",
+  "deliveryCount": 1,
+  "issuedAt": 55,
+  "receipts": [
+    {
+      "partner": "AccessTech",
+      "delivery": "DeviceConfirm",
+      "received": 50,
+      "digest": "d83afbca2f1504b3d777ae7ce536cd5c2e4d80fcd4af323b94dd0acb626bf66b",
+      "records": 1
+    }
+  ]
+}

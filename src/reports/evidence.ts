@@ -24,15 +24,26 @@ function originIdentity(value: unknown): Origin {
 
 function decisionOrigins(decision: Decision) {
   const found = new Map<string, Origin>();
+  const add = (value: unknown) => {
+    if (!value) return;
+    const origin = originIdentity(value);
+    const key = [origin.file, origin.start, origin.end, origin.sha].join("/");
+    found.set(key, origin);
+  };
   for (const attempt of decision.attempts) {
-    const cited = [
-      ...(attempt.holds ?? []).map(row => row.origin),
-      ...(attempt.holders ?? []).flatMap(row => row.candidates.map(item => item.origin)),
-    ];
-    for (const value of cited) {
-      const origin = originIdentity(value);
-      const key = [origin.file, origin.start, origin.end, origin.sha].join("/");
-      found.set(key, origin);
+    for (const row of attempt.holds ?? []) add(row.origin);
+    for (const row of attempt.holders ?? []) {
+      for (const candidate of row.candidates) add(candidate.origin);
+    }
+    for (const combo of attempt.combos ?? []) {
+      for (const row of combo.holds ?? []) add(row.origin);
+      for (const output of combo.outputs ?? []) {
+        for (const holder of output.holders) {
+          for (const candidate of holder.candidates) add(candidate.origin);
+        }
+      }
+      add(combo.device?.origin);
+      for (const conflict of combo.deviceConflicts ?? []) add(conflict.origin);
     }
   }
   return [...found.values()].sort((a, b) => order(a.file, b.file) || a.start - b.start);

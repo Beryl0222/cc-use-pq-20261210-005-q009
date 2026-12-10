@@ -1,0 +1,12 @@
+OPEN,1,NorthStudio,NorthRights,40
+GRANT,MainFull,1,Reeds,Full,River,main,public,100,190,60,5,主轨全片授权
+GRANT,CaptionHalf,1,Reeds,Full,River,caption,public,125,140,60,2,辅助轨许可只覆盖后半段
+GRANT,EmbeddedClear,1,Reeds,Embedded,River,main,public,100,190,60,5,带内嵌辅助内容的备用版本授权
+GRANT,CaptionNext,1,Reeds,Full,River,caption,public,140,200,60,2,后续场次辅助轨全段
+CLOSE,4,05cbe222eb8cb43b5e97b424301c41c1bee1d953f4e895b61cf590032ebc5890
+OPEN,1,CityUnit,CityRights,45
+GRANT,CityMain,1,Reeds,Full,River,main,public,100,190,60,3,City main track
+GRANT,CityCaptionHalf,1,Reeds,Full,River,caption,public,125,140,60,2,City caption half
+GRANT,CityEmbedded,1,Reeds,Embedded,River,main,public,100,190,60,3,City embedded backup
+GRANT,CityCaptionNext,1,Reeds,Full,River,caption,public,140,200,60,2,City caption next
+CLOSE,4,cb343d9aadb64c5f8312ecf967d015edf5d8a1eea1ba1436dd1cc5097bbcbac3

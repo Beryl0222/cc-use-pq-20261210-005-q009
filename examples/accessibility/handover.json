@@ -1,0 +1,22 @@
+{
+  "schema": "screening-handover/1",
+  "file": "Intake",
+  "deliveryCount": 2,
+  "issuedAt": 55,
+  "receipts": [
+    {
+      "partner": "NorthStudio",
+      "delivery": "NorthRights",
+      "received": 40,
+      "digest": "4ab8961e1f1ebf57ce2231a7c54054fcb1d6d62a57675265fe0e727e6a0a6ca3",
+      "records": 4
+    },
+    {
+      "partner": "CityUnit",
+      "delivery": "CityRights",
+      "received": 45,
+      "digest": "686ed0b83736d10fe4c287a9f21fffd9704666f607aebd2e9dcadecf6ffd9333",
+      "records": 4
+    }
+  ]
+}

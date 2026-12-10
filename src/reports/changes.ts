@@ -8,13 +8,32 @@ function location(value: Decision | undefined) {
   return chosen ? { room: chosen.room, begin: chosen.begin, end: chosen.end } : null;
 }
 
+function usedEdition(value: Decision) {
+  return value.usedEdition ?? value.edition;
+}
+
 function disambig(before: Decision, after: Decision) {
   if (before.outcome !== after.outcome) return "outcome";
-  if (before.film !== after.film || before.edition !== after.edition || before.track !== after.track) {
+  if (before.film !== after.film || usedEdition(before) !== usedEdition(after) || before.track !== after.track) {
     return "material";
+  }
+  if (before.selectedCombo !== after.selectedCombo || before.selectedMode !== after.selectedMode ||
+    fingerprint(before.selectedTracks ?? []) !== fingerprint(after.selectedTracks ?? [])) {
+    return "combo";
   }
   if (fingerprint(location(before)) !== fingerprint(location(after))) return "slot";
   return "evidence";
+}
+
+function choiceSummary(attempt: Decision["attempts"][number]) {
+  if (!attempt.combos) return attempt.code;
+  return {
+    code: attempt.code,
+    combos: attempt.combos.map(combo => ({
+      combo: combo.combo, mode: combo.mode, edition: combo.edition, code: combo.code,
+      ...(combo.group ? { group: combo.group } : {}),
+    })),
+  };
 }
 
 export async function compare(beforePath: string, afterPath: string) {
@@ -32,8 +51,8 @@ export async function compare(beforePath: string, afterPath: string) {
     screenings.push({
       id,
       change: !a ? "added" : !b ? "removed" : disambig(a, b),
-      before: a ? { outcome: a.outcome, slot: location(a), choices: a.attempts.map(row => row.code) } : null,
-      after: b ? { outcome: b.outcome, slot: location(b), choices: b.attempts.map(row => row.code) } : null,
+      before: a ? { outcome: a.outcome, slot: location(a), choices: a.attempts.map(choiceSummary) } : null,
+      after: b ? { outcome: b.outcome, slot: location(b), choices: b.attempts.map(choiceSummary) } : null,
     });
   }
   const oldUsed = new Map(before.report.usage.map(row => [row.reference, row.count]));
@@ -45,6 +64,15 @@ export async function compare(beforePath: string, afterPath: string) {
     const newCount = newUsed.get(reference) ?? 0;
     if (oldCount !== newCount) licenceUsage.push({ reference, before: oldCount, after: newCount });
   }
+  const oldDevices = new Map((before.report.deviceUsage ?? []).map(row => [row.group, row.count]));
+  const newDevices = new Map((after.report.deviceUsage ?? []).map(row => [row.group, row.count]));
+  const deviceIds = new Set([...oldDevices.keys(), ...newDevices.keys()]);
+  const deviceUsage = [];
+  for (const group of [...deviceIds].sort(order)) {
+    const oldCount = oldDevices.get(group) ?? 0;
+    const newCount = newDevices.get(group) ?? 0;
+    if (oldCount !== newCount) deviceUsage.push({ group, before: oldCount, after: newCount });
+  }
   return {
     from: { checksum: before.checksum, cutoff: before.report.cutoff },
     to: { checksum: after.checksum, cutoff: after.report.cutoff },
@@ -52,6 +80,7 @@ export async function compare(beforePath: string, afterPath: string) {
     programmeChanged: before.report.inputs.programme !== after.report.inputs.programme,
     screenings,
     licenceUsage,
+    deviceUsage,
     intake: intakeChanges(before.report, after.report),
   };
 }

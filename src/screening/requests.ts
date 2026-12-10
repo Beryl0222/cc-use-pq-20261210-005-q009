@@ -1,10 +1,13 @@
 import { contains, findEdition, interval, use, type Edition, type Film, type Interval, type Policy, type Room, type Use } from "../rights/catalogue.js";
 import { distinct, fields, id, integer, list, obj, order } from "../rights/check.js";
+import { readChoicePlan, readRequestPlan, type AccessPlan } from "./access.js";
 
 export interface Option {
   id: string;
   room: string;
   start: number;
+  /** Optional per-slot combo configuration (accessibility joint candidates). */
+  plan?: AccessPlan;
 }
 
 export interface Request {
@@ -18,11 +21,15 @@ export interface Request {
   priority: number;
   window: Interval;
   choices: Option[];
+  /** Present for accessibility joint candidates with ordered output combos. */
+  plan?: AccessPlan;
 }
 
 export interface Booking extends Interval {
   id: string;
   room: string;
+  /** Device groups already committed to this confirmed session (equipment loans). */
+  devices?: string[];
 }
 
 export interface Programme {
@@ -30,28 +37,37 @@ export interface Programme {
   bookings: Booking[];
 }
 
-function readChoice(value: unknown): Option {
+function readChoice(value: unknown, requestDefaults: { edition: string; track: string }): Option {
   const source = obj(value, "screening choice");
-  fields(source, ["id", "room", "start"], "screening choice");
-  return {
+  fields(source, ["id", "room", "start", "combos", "arrangements", "routes", "access", "accessibility", "joint",
+    "edition", "mode", "output", "track", "tracks", "group", "device", "deviceGroup", "equipment"], "screening choice");
+  const option: Option = {
     id: id(source.id, "choice id"),
     room: id(source.room, "room"),
     start: integer(source.start, "start minute", 0, 999999),
   };
+  const plan = readChoicePlan(source, { edition: requestDefaults.edition, tracks: [requestDefaults.track] });
+  if (plan) option.plan = plan;
+  return option;
 }
 
 function readRequest(value: unknown): Request {
   const source = obj(value, "screening request");
   fields(source, ["id", "film", "edition", "track", "use", "seats", "received", "priority",
-    "earliest", "latest", "choices"], "screening request");
-  const choices = list(source.choices, "choices", 1, 30, readChoice);
+    "earliest", "latest", "choices", "access", "accessibility", "joint", "accessPlan", "inclusive",
+    "combos", "arrangements", "routes", "configs"], "screening request");
+  const edition = id(source.edition, "edition");
+  const plan = readRequestPlan(source);
+  const declaredTrack = source.track === undefined || source.track === null ? undefined : id(source.track, "track");
+  const track = declaredTrack ?? plan?.required[0] ?? plan?.combos[0]?.tracks[0] ?? "main";
+  const choices = list(source.choices, "choices", 1, 30, value => readChoice(value, { edition, track }));
   distinct(choices.map(choice => choice.id), "choice id within request");
   distinct(choices.map(choice => choice.room + "/" + choice.start), "room and start within request");
-  return {
+  const request: Request = {
     id: id(source.id, "request id"),
     film: id(source.film, "film"),
-    edition: id(source.edition, "edition"),
-    track: id(source.track, "track"),
+    edition,
+    track,
     use: use(source.use),
     seats: integer(source.seats, "request seats", 1, 10000),
     received: integer(source.received, "request receipt"),
@@ -59,17 +75,26 @@ function readRequest(value: unknown): Request {
     window: interval(source.earliest, source.latest),
     choices,
   };
+  if (plan) request.plan = plan;
+  return request;
 }
 
 function readBooking(value: unknown, rooms: Set<string>): Booking {
   const source = obj(value, "confirmed booking");
-  fields(source, ["id", "room", "begin", "end"], "confirmed booking");
+  fields(source, ["id", "room", "begin", "end", "device", "devices"], "confirmed booking");
   const room = id(source.room, "booking room");
   if (!rooms.has(room)) throw new Error("booking room is unregistered");
+  const devices: string[] = [];
+  if (source.device !== undefined) devices.push(id(source.device, "booking device"));
+  if (source.devices !== undefined) {
+    devices.push(...list(source.devices, "booking devices", 1, 16, item => id(item, "booking device")));
+  }
+  distinct(devices, "booking device within booking");
   return {
     id: id(source.id, "booking id"),
     room,
     ...interval(source.begin, source.end),
+    ...(devices.length ? { devices } : {}),
   };
 }
 

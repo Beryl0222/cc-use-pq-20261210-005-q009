@@ -67,6 +67,10 @@ export async function compute(input: DeskInputs, cutoff: number) {
     filings: registry.decisions,
     screenings: screening.decisions,
     usage: screening.usage,
+    deviceUsage: screening.deviceUsage,
+    equipment: registry.equipment,
+    /** Alias kept for callers that refer to the device register as `devices`. */
+    devices: registry.equipment,
     summary: deskSummary(screening.decisions),
   };
 }
@@ -91,7 +95,7 @@ export async function issue(inputs: DeskInputs, cutoff: number, path: string) {
 function holdReport(value: unknown): Report {
   const report = obj(value, "sealed report");
   fields(report, ["schema", "festival", "cutoff", "inputs", "deliveries", "importFaults",
-    "filings", "screenings", "usage", "handovers", "summary"], "sealed report");
+    "filings", "screenings", "usage", "deviceUsage", "equipment", "devices", "handovers", "summary"], "sealed report");
   if (report.schema !== "screening-desk/1") throw new Error("unsupported report schema");
   id(report.festival, "report festival");
   integer(report.cutoff, "report cutoff", 0, 1_000_000);
@@ -101,9 +105,11 @@ function holdReport(value: unknown): Report {
   checksum(inputs.programme, "programme digest");
   checksum(inputs.handovers, "handover inventory digest");
   if (!Array.isArray(inputs.files) || !inputs.files.length) throw new Error("missing source inventory");
-  for (const field of ["deliveries", "importFaults", "filings", "screenings", "usage", "handovers"] as const) {
+  for (const field of ["deliveries", "importFaults", "filings", "screenings", "usage", "deviceUsage", "handovers"] as const) {
     if (!Array.isArray(report[field])) throw new Error("invalid report collection " + field);
   }
+  if (report.equipment !== undefined) obj(report.equipment, "report equipment");
+  if (report.devices !== undefined) obj(report.devices, "report devices");
   obj(report.summary, "desk summary");
   const key = (item: unknown) => id(obj(item, "report screening").id, "report request id");
   const ids = report.screenings as unknown[];

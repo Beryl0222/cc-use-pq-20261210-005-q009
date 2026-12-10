@@ -17,11 +17,18 @@ export interface Film {
   holders:string[];
   editions:Edition[];
 }
+/** A device group catalogued in the policy directory (the handover flow is the primary confirmation source). */
+export interface PolicyDeviceGroup {
+  group:string;
+  room:string|null;
+  outputs:string[];
+}
 export interface Policy {
   festival:string;
   partners:string[];
   rooms:Room[];
   films:Film[];
+  devices:PolicyDeviceGroup[];
 }
 export interface Interval { begin:number; end:number }
 
@@ -56,17 +63,39 @@ function room(value:unknown):Room {
     capacity:integer(source.capacity,"capacity",1,10000),tracks:keys(source.tracks,"room track",1,16)};
 }
 
+function deviceGroup(value:unknown, rooms:Set<string>):PolicyDeviceGroup {
+  const source=obj(value,"device group");
+  fields(source,["id","group","groupId","room","roomId","tracks","outputs","outputTracks","streams","note","label"],"device group");
+  const groupValue=source.group ?? source.id ?? source.groupId;
+  const group=id(groupValue,"device group");
+  const roomValue=source.room ?? source.roomId;
+  const room=roomValue===undefined||roomValue===null||roomValue===""?null:id(roomValue,"device room");
+  if (room && !rooms.has(room)) throw new Error("device group room is unregistered");
+  const rawOutputs=source.outputs ?? source.outputTracks ?? source.tracks ?? source.streams;
+  const outputs=Array.isArray(rawOutputs)
+    ? list(rawOutputs,"device output tracks",1,16,item=>id(item,"device output track"))
+    : String(rawOutputs ?? "").split(/[|;,]/).map(part=>part.trim()).filter(Boolean)
+      .map(part=>id(part,"device output track"));
+  distinct(outputs,"device output tracks");
+  if (!outputs.length) throw new Error("device group lists no output track");
+  return {group,room,outputs};
+}
+
 export function readPolicy(value:unknown):Policy {
   const source=obj(value,"policy");
-  fields(source,["festival","partners","rooms","films"],"policy");
+  fields(source,["festival","partners","rooms","films","devices","deviceGroups","equipment","groups"],"policy");
   const partners=keys(source.partners,"partner",1,120);
   const known=new Set(partners);
   const rooms=list(source.rooms,"rooms",1,50,room);
+  const roomIds=new Set(rooms.map(row=>row.id));
   const films=list(source.films,"films",1,250,item=>film(item,known));
   distinct(rooms.map(row=>row.id),"room");
   distinct(films.map(row=>row.id),"film");
+  const deviceRaw=source.devices ?? source.deviceGroups ?? source.equipment ?? source.groups;
+  const devices=deviceRaw===undefined?[]:list(deviceRaw,"policy devices",0,200,item=>deviceGroup(item,roomIds));
+  distinct(devices.map(row=>row.group),"policy device group");
   return {festival:id(source.festival,"festival"),partners,rooms:rooms.sort((a,b)=>order(a.id,b.id)),
-    films:films.sort((a,b)=>order(a.id,b.id))};
+    films:films.sort((a,b)=>order(a.id,b.id)),devices:devices.sort((a,b)=>order(a.group,b.group))};
 }
 
 export function interval(begin:unknown,end:unknown):Interval {

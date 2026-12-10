@@ -1,0 +1,87 @@
+{
+  "festival": "AccessLantern",
+  "partners": [
+    "NorthStudio",
+    "CityUnit",
+    "GuestArchive",
+    "AccessTech"
+  ],
+  "rooms": [
+    {
+      "id": "Gallery",
+      "district": "River",
+      "capacity": 60,
+      "tracks": [
+        "main",
+        "caption"
+      ]
+    },
+    {
+      "id": "SmallHall",
+      "district": "River",
+      "capacity": 18,
+      "tracks": [
+        "main"
+      ]
+    },
+    {
+      "id": "EastHall",
+      "district": "East",
+      "capacity": 80,
+      "tracks": [
+        "caption",
+        "main"
+      ]
+    }
+  ],
+  "films": [
+    {
+      "id": "Reeds",
+      "title": "Reeds and canals",
+      "holders": [
+        "NorthStudio",
+        "CityUnit"
+      ],
+      "editions": [
+        {
+          "id": "Full",
+          "runtime": 30,
+          "tracks": [
+            "main",
+            "caption"
+          ]
+        },
+        {
+          "id": "Embedded",
+          "runtime": 30,
+          "tracks": [
+            "main"
+          ]
+        },
+        {
+          "id": "Teaser",
+          "runtime": 8,
+          "tracks": [
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Chalk",
+      "title": "Road chalk",
+      "holders": [
+        "GuestArchive"
+      ],
+      "editions": [
+        {
+          "id": "Full",
+          "runtime": 25,
+          "tracks": [
+            "main"
+          ]
+        }
+      ]
+    }
+  ]
+}

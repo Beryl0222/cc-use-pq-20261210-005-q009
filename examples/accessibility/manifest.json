@@ -1,0 +1,14 @@
+{
+  "sources": [
+    {
+      "label": "Intake",
+      "file": "receipts.csv",
+      "handover": "handover.json"
+    },
+    {
+      "label": "Equipment",
+      "file": "equipment.csv",
+      "handover": "equipment-handover.json"
+    }
+  ]
+}

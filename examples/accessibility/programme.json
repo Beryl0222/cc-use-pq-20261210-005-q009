@@ -1,0 +1,88 @@
+{
+  "requests": [
+    {
+      "id": "AccessJoint",
+      "film": "Reeds",
+      "edition": "Full",
+      "track": "main",
+      "use": "public",
+      "seats": 30,
+      "received": 70,
+      "priority": 5,
+      "earliest": 100,
+      "latest": 200,
+      "choices": [
+        {
+          "id": "Morning",
+          "room": "Gallery",
+          "start": 110
+        }
+      ],
+      "access": {
+        "required": [
+          "main",
+          "caption"
+        ],
+        "combos": [
+          {
+            "id": "SplitDual",
+            "mode": "split",
+            "edition": "Full",
+            "tracks": [
+              "main",
+              "caption"
+            ],
+            "group": "DG-Split-01",
+            "label": "首选分路设备组合"
+          },
+          {
+            "id": "EmbeddedBackup",
+            "mode": "embedded",
+            "edition": "Embedded",
+            "tracks": [
+              "main"
+            ],
+            "embedded": [
+              "caption"
+            ],
+            "label": "带内嵌辅助内容的备用版本"
+          }
+        ]
+      }
+    },
+    {
+      "id": "NextJoint",
+      "film": "Reeds",
+      "edition": "Full",
+      "track": "main",
+      "use": "public",
+      "seats": 30,
+      "received": 71,
+      "priority": 4,
+      "earliest": 100,
+      "latest": 200,
+      "choices": [
+        {
+          "id": "Afternoon",
+          "room": "Gallery",
+          "start": 145
+        }
+      ],
+      "access": {
+        "combos": [
+          {
+            "id": "SplitDual",
+            "mode": "split",
+            "edition": "Full",
+            "tracks": [
+              "main",
+              "caption"
+            ],
+            "group": "DG-Split-01"
+          }
+        ]
+      }
+    }
+  ],
+  "bookings": []
+}

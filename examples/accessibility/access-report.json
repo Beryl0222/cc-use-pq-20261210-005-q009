@@ -1,0 +1,905 @@
+{
+  "checksum": "4b46799f820d85ff26008f428f2fef69119b3f65fbde769ab8b96d72a0c346fd",
+  "report": {
+    "schema": "screening-desk/1",
+    "festival": "AccessLantern",
+    "cutoff": 100,
+    "inputs": {
+      "policy": "4312d9997fd2ec3ed10216214a8b6d48ffafa60ab07c4a94d5687721fe4960c6",
+      "programme": "3d42510bf58322e4f0fe9c7e3759f3c41dc982c5e6657c0ba17d93b8ed823c49",
+      "files": [
+        {
+          "label": "Equipment",
+          "length": 210,
+          "sha": "69bc4296cc9ab9b714eba330afe580d71094d7e93491cf1b6038e3022794f296"
+        },
+        {
+          "label": "Intake",
+          "length": 928,
+          "sha": "a1219623f549e0f088654dc8e99a60971d90897cd7797e8d3fe9477b14525238"
+        }
+      ],
+      "handovers": "90b14e1d6f717cddcc5c12a16b001c27406395b80d910f6694746b1127e9a817"
+    },
+    "deliveries": [
+      {
+        "file": "Equipment",
+        "partner": "AccessTech",
+        "delivery": "DeviceConfirm",
+        "received": 50,
+        "start": 0,
+        "end": 210,
+        "sha": "d83afbca2f1504b3d777ae7ce536cd5c2e4d80fcd4af323b94dd0acb626bf66b",
+        "status": "received",
+        "faults": []
+      },
+      {
+        "file": "Intake",
+        "partner": "NorthStudio",
+        "delivery": "NorthRights",
+        "received": 40,
+        "start": 0,
+        "end": 488,
+        "sha": "4ab8961e1f1ebf57ce2231a7c54054fcb1d6d62a57675265fe0e727e6a0a6ca3",
+        "status": "received",
+        "faults": []
+      },
+      {
+        "file": "Intake",
+        "partner": "CityUnit",
+        "delivery": "CityRights",
+        "received": 45,
+        "start": 488,
+        "end": 928,
+        "sha": "686ed0b83736d10fe4c287a9f21fffd9704666f607aebd2e9dcadecf6ffd9333",
+        "status": "received",
+        "faults": []
+      }
+    ],
+    "importFaults": [],
+    "handovers": [
+      {
+        "file": "Equipment",
+        "declaredCount": 1,
+        "observedCount": 1,
+        "attached": true,
+        "findings": [
+          {
+            "partner": "AccessTech",
+            "delivery": "DeviceConfirm",
+            "received": 50,
+            "start": 0,
+            "end": 210,
+            "state": "consistent"
+          }
+        ]
+      },
+      {
+        "file": "Intake",
+        "declaredCount": 2,
+        "observedCount": 2,
+        "attached": true,
+        "findings": [
+          {
+            "partner": "NorthStudio",
+            "delivery": "NorthRights",
+            "received": 40,
+            "start": 0,
+            "end": 488,
+            "state": "consistent"
+          },
+          {
+            "partner": "CityUnit",
+            "delivery": "CityRights",
+            "received": 45,
+            "start": 488,
+            "end": 928,
+            "state": "consistent"
+          }
+        ]
+      }
+    ],
+    "filings": [
+      {
+        "ref": "NorthStudio/grant/MainFull",
+        "received": 40,
+        "origin": {
+          "file": "Intake",
+          "delivery": "NorthRights",
+          "partner": "NorthStudio",
+          "start": 34,
+          "end": 112,
+          "sha": "b5c03dff0c7d88cf3e5154e09c8bd2ba064a5e3cfe11124b32c3bde4dd0a35dc"
+        },
+        "outcome": "applied"
+      },
+      {
+        "ref": "NorthStudio/grant/CaptionHalf",
+        "received": 40,
+        "origin": {
+          "file": "Intake",
+          "delivery": "NorthRights",
+          "partner": "NorthStudio",
+          "start": 112,
+          "end": 211,
+          "sha": "7b8bc16f95f63c656f1394260f251a6348246c74629bf7371117a9144837eec9"
+        },
+        "outcome": "applied"
+      },
+      {
+        "ref": "NorthStudio/grant/EmbeddedClear",
+        "received": 40,
+        "origin": {
+          "file": "Intake",
+          "delivery": "NorthRights",
+          "partner": "NorthStudio",
+          "start": 211,
+          "end": 322,
+          "sha": "582f6050c9e703d2d0090aa117dbf0740fd38e3a87baa6ed174cf2a069df54d8"
+        },
+        "outcome": "applied"
+      },
+      {
+        "ref": "NorthStudio/grant/CaptionNext",
+        "received": 40,
+        "origin": {
+          "file": "Intake",
+          "delivery": "NorthRights",
+          "partner": "NorthStudio",
+          "start": 322,
+          "end": 415,
+          "sha": "9936f4c74448822ad20a65d40c8e03c1eebacc25d2f1ef307a3b87f625a04c2e"
+        },
+        "outcome": "applied"
+      },
+      {
+        "ref": "CityUnit/grant/CityMain",
+        "received": 45,
+        "origin": {
+          "file": "Intake",
+          "delivery": "CityRights",
+          "partner": "CityUnit",
+          "start": 518,
+          "end": 593,
+          "sha": "1455d2cfd63df68275533606dd8ed4aab08bd6c6bbe9231dbf780dc86ce75a1f"
+        },
+        "outcome": "applied"
+      },
+      {
+        "ref": "CityUnit/grant/CityCaptionHalf",
+        "received": 45,
+        "origin": {
+          "file": "Intake",
+          "delivery": "CityRights",
+          "partner": "CityUnit",
+          "start": 593,
+          "end": 680,
+          "sha": "3665fe33472f13ee902db8fb265c54dbe8e2d741dc8b2104935243d4ceb97c58"
+        },
+        "outcome": "applied"
+      },
+      {
+        "ref": "CityUnit/grant/CityEmbedded",
+        "received": 45,
+        "origin": {
+          "file": "Intake",
+          "delivery": "CityRights",
+          "partner": "CityUnit",
+          "start": 680,
+          "end": 768,
+          "sha": "1f4693e05df6810fb4627529704ad3b2ce796a882cbdf48850f6cbb5ecbec7f9"
+        },
+        "outcome": "applied"
+      },
+      {
+        "ref": "CityUnit/grant/CityCaptionNext",
+        "received": 45,
+        "origin": {
+          "file": "Intake",
+          "delivery": "CityRights",
+          "partner": "CityUnit",
+          "start": 768,
+          "end": 855,
+          "sha": "a09c82e0ccb2a92963e1bf3957d1ed10c3af9029767b0c51786092166ff47de7"
+        },
+        "outcome": "applied"
+      },
+      {
+        "ref": "AccessTech/device/DevSplit01",
+        "received": 50,
+        "origin": {
+          "file": "Equipment",
+          "delivery": "DeviceConfirm",
+          "partner": "AccessTech",
+          "start": 35,
+          "end": 137,
+          "sha": "254d14ebc7508ecf175443ab8afa119b1562f8146834a21fdd32310a40cd6cba"
+        },
+        "outcome": "applied"
+      }
+    ],
+    "screenings": [
+      {
+        "id": "AccessJoint",
+        "film": "Reeds",
+        "edition": "Full",
+        "track": "main",
+        "outcome": "allocated",
+        "attempts": [
+          {
+            "choice": "Morning",
+            "room": "Gallery",
+            "begin": 110,
+            "code": "available",
+            "combos": [
+              {
+                "combo": "SplitDual",
+                "label": "首选分路设备组合",
+                "mode": "split",
+                "film": "Reeds",
+                "edition": "Full",
+                "tracks": [
+                  "main",
+                  "caption"
+                ],
+                "embedded": [],
+                "begin": 110,
+                "code": "rights_missing",
+                "group": "DG-Split-01",
+                "end": 140,
+                "device": {
+                  "group": "DG-Split-01",
+                  "key": "DevSplit01",
+                  "version": 1,
+                  "room": "Gallery",
+                  "outputs": [
+                    "main",
+                    "caption"
+                  ],
+                  "origin": {
+                    "file": "Equipment",
+                    "delivery": "DeviceConfirm",
+                    "partner": "AccessTech",
+                    "start": 35,
+                    "end": 137,
+                    "sha": "254d14ebc7508ecf175443ab8afa119b1562f8146834a21fdd32310a40cd6cba"
+                  }
+                },
+                "holds": [],
+                "outputs": [
+                  {
+                    "track": "main",
+                    "holders": [
+                      {
+                        "holder": "CityUnit",
+                        "reason": "covered",
+                        "candidates": [
+                          {
+                            "holder": "CityUnit",
+                            "reference": "CityUnit/grant/CityMain",
+                            "version": 1,
+                            "allowance": 3,
+                            "used": 0,
+                            "origin": {
+                              "file": "Intake",
+                              "delivery": "CityRights",
+                              "partner": "CityUnit",
+                              "start": 518,
+                              "end": 593,
+                              "sha": "1455d2cfd63df68275533606dd8ed4aab08bd6c6bbe9231dbf780dc86ce75a1f"
+                            }
+                          }
+                        ],
+                        "selected": {
+                          "holder": "CityUnit",
+                          "reference": "CityUnit/grant/CityMain",
+                          "version": 1,
+                          "allowance": 3,
+                          "used": 0,
+                          "origin": {
+                            "file": "Intake",
+                            "delivery": "CityRights",
+                            "partner": "CityUnit",
+                            "start": 518,
+                            "end": 593,
+                            "sha": "1455d2cfd63df68275533606dd8ed4aab08bd6c6bbe9231dbf780dc86ce75a1f"
+                          }
+                        }
+                      },
+                      {
+                        "holder": "NorthStudio",
+                        "reason": "covered",
+                        "candidates": [
+                          {
+                            "holder": "NorthStudio",
+                            "reference": "NorthStudio/grant/MainFull",
+                            "version": 1,
+                            "allowance": 5,
+                            "used": 0,
+                            "origin": {
+                              "file": "Intake",
+                              "delivery": "NorthRights",
+                              "partner": "NorthStudio",
+                              "start": 34,
+                              "end": 112,
+                              "sha": "b5c03dff0c7d88cf3e5154e09c8bd2ba064a5e3cfe11124b32c3bde4dd0a35dc"
+                            }
+                          }
+                        ],
+                        "selected": {
+                          "holder": "NorthStudio",
+                          "reference": "NorthStudio/grant/MainFull",
+                          "version": 1,
+                          "allowance": 5,
+                          "used": 0,
+                          "origin": {
+                            "file": "Intake",
+                            "delivery": "NorthRights",
+                            "partner": "NorthStudio",
+                            "start": 34,
+                            "end": 112,
+                            "sha": "b5c03dff0c7d88cf3e5154e09c8bd2ba064a5e3cfe11124b32c3bde4dd0a35dc"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "track": "caption",
+                    "holders": [
+                      {
+                        "holder": "CityUnit",
+                        "reason": "window",
+                        "candidates": [
+                          {
+                            "holder": "CityUnit",
+                            "reference": "CityUnit/grant/CityCaptionHalf",
+                            "version": 1,
+                            "allowance": 2,
+                            "used": 0,
+                            "origin": {
+                              "file": "Intake",
+                              "delivery": "CityRights",
+                              "partner": "CityUnit",
+                              "start": 593,
+                              "end": 680,
+                              "sha": "3665fe33472f13ee902db8fb265c54dbe8e2d741dc8b2104935243d4ceb97c58"
+                            }
+                          },
+                          {
+                            "holder": "CityUnit",
+                            "reference": "CityUnit/grant/CityCaptionNext",
+                            "version": 1,
+                            "allowance": 2,
+                            "used": 0,
+                            "origin": {
+                              "file": "Intake",
+                              "delivery": "CityRights",
+                              "partner": "CityUnit",
+                              "start": 768,
+                              "end": 855,
+                              "sha": "a09c82e0ccb2a92963e1bf3957d1ed10c3af9029767b0c51786092166ff47de7"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "holder": "NorthStudio",
+                        "reason": "window",
+                        "candidates": [
+                          {
+                            "holder": "NorthStudio",
+                            "reference": "NorthStudio/grant/CaptionHalf",
+                            "version": 1,
+                            "allowance": 2,
+                            "used": 0,
+                            "origin": {
+                              "file": "Intake",
+                              "delivery": "NorthRights",
+                              "partner": "NorthStudio",
+                              "start": 112,
+                              "end": 211,
+                              "sha": "7b8bc16f95f63c656f1394260f251a6348246c74629bf7371117a9144837eec9"
+                            }
+                          },
+                          {
+                            "holder": "NorthStudio",
+                            "reference": "NorthStudio/grant/CaptionNext",
+                            "version": 1,
+                            "allowance": 2,
+                            "used": 0,
+                            "origin": {
+                              "file": "Intake",
+                              "delivery": "NorthRights",
+                              "partner": "NorthStudio",
+                              "start": 322,
+                              "end": 415,
+                              "sha": "9936f4c74448822ad20a65d40c8e03c1eebacc25d2f1ef307a3b87f625a04c2e"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "combo": "EmbeddedBackup",
+                "label": "带内嵌辅助内容的备用版本",
+                "mode": "embedded",
+                "film": "Reeds",
+                "edition": "Embedded",
+                "tracks": [
+                  "main"
+                ],
+                "embedded": [
+                  "caption"
+                ],
+                "begin": 110,
+                "code": "available",
+                "end": 140,
+                "holds": [],
+                "outputs": [
+                  {
+                    "track": "main",
+                    "holders": [
+                      {
+                        "holder": "CityUnit",
+                        "reason": "covered",
+                        "candidates": [
+                          {
+                            "holder": "CityUnit",
+                            "reference": "CityUnit/grant/CityEmbedded",
+                            "version": 1,
+                            "allowance": 3,
+                            "used": 0,
+                            "origin": {
+                              "file": "Intake",
+                              "delivery": "CityRights",
+                              "partner": "CityUnit",
+                              "start": 680,
+                              "end": 768,
+                              "sha": "1f4693e05df6810fb4627529704ad3b2ce796a882cbdf48850f6cbb5ecbec7f9"
+                            }
+                          }
+                        ],
+                        "selected": {
+                          "holder": "CityUnit",
+                          "reference": "CityUnit/grant/CityEmbedded",
+                          "version": 1,
+                          "allowance": 3,
+                          "used": 0,
+                          "origin": {
+                            "file": "Intake",
+                            "delivery": "CityRights",
+                            "partner": "CityUnit",
+                            "start": 680,
+                            "end": 768,
+                            "sha": "1f4693e05df6810fb4627529704ad3b2ce796a882cbdf48850f6cbb5ecbec7f9"
+                          }
+                        }
+                      },
+                      {
+                        "holder": "NorthStudio",
+                        "reason": "covered",
+                        "candidates": [
+                          {
+                            "holder": "NorthStudio",
+                            "reference": "NorthStudio/grant/EmbeddedClear",
+                            "version": 1,
+                            "allowance": 5,
+                            "used": 0,
+                            "origin": {
+                              "file": "Intake",
+                              "delivery": "NorthRights",
+                              "partner": "NorthStudio",
+                              "start": 211,
+                              "end": 322,
+                              "sha": "582f6050c9e703d2d0090aa117dbf0740fd38e3a87baa6ed174cf2a069df54d8"
+                            }
+                          }
+                        ],
+                        "selected": {
+                          "holder": "NorthStudio",
+                          "reference": "NorthStudio/grant/EmbeddedClear",
+                          "version": 1,
+                          "allowance": 5,
+                          "used": 0,
+                          "origin": {
+                            "file": "Intake",
+                            "delivery": "NorthRights",
+                            "partner": "NorthStudio",
+                            "start": 211,
+                            "end": 322,
+                            "sha": "582f6050c9e703d2d0090aa117dbf0740fd38e3a87baa6ed174cf2a069df54d8"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "end": 140,
+            "selectedCombo": "EmbeddedBackup"
+          }
+        ],
+        "joint": true,
+        "selected": "Morning",
+        "selectedCombo": "EmbeddedBackup",
+        "selectedMode": "embedded",
+        "usedEdition": "Embedded",
+        "selectedTracks": [
+          "main"
+        ]
+      },
+      {
+        "id": "NextJoint",
+        "film": "Reeds",
+        "edition": "Full",
+        "track": "main",
+        "outcome": "allocated",
+        "attempts": [
+          {
+            "choice": "Afternoon",
+            "room": "Gallery",
+            "begin": 145,
+            "code": "available",
+            "combos": [
+              {
+                "combo": "SplitDual",
+                "mode": "split",
+                "film": "Reeds",
+                "edition": "Full",
+                "tracks": [
+                  "main",
+                  "caption"
+                ],
+                "embedded": [],
+                "begin": 145,
+                "code": "available",
+                "group": "DG-Split-01",
+                "end": 175,
+                "holds": [],
+                "outputs": [
+                  {
+                    "track": "main",
+                    "holders": [
+                      {
+                        "holder": "CityUnit",
+                        "reason": "covered",
+                        "candidates": [
+                          {
+                            "holder": "CityUnit",
+                            "reference": "CityUnit/grant/CityMain",
+                            "version": 1,
+                            "allowance": 3,
+                            "used": 0,
+                            "origin": {
+                              "file": "Intake",
+                              "delivery": "CityRights",
+                              "partner": "CityUnit",
+                              "start": 518,
+                              "end": 593,
+                              "sha": "1455d2cfd63df68275533606dd8ed4aab08bd6c6bbe9231dbf780dc86ce75a1f"
+                            }
+                          }
+                        ],
+                        "selected": {
+                          "holder": "CityUnit",
+                          "reference": "CityUnit/grant/CityMain",
+                          "version": 1,
+                          "allowance": 3,
+                          "used": 0,
+                          "origin": {
+                            "file": "Intake",
+                            "delivery": "CityRights",
+                            "partner": "CityUnit",
+                            "start": 518,
+                            "end": 593,
+                            "sha": "1455d2cfd63df68275533606dd8ed4aab08bd6c6bbe9231dbf780dc86ce75a1f"
+                          }
+                        }
+                      },
+                      {
+                        "holder": "NorthStudio",
+                        "reason": "covered",
+                        "candidates": [
+                          {
+                            "holder": "NorthStudio",
+                            "reference": "NorthStudio/grant/MainFull",
+                            "version": 1,
+                            "allowance": 5,
+                            "used": 0,
+                            "origin": {
+                              "file": "Intake",
+                              "delivery": "NorthRights",
+                              "partner": "NorthStudio",
+                              "start": 34,
+                              "end": 112,
+                              "sha": "b5c03dff0c7d88cf3e5154e09c8bd2ba064a5e3cfe11124b32c3bde4dd0a35dc"
+                            }
+                          }
+                        ],
+                        "selected": {
+                          "holder": "NorthStudio",
+                          "reference": "NorthStudio/grant/MainFull",
+                          "version": 1,
+                          "allowance": 5,
+                          "used": 0,
+                          "origin": {
+                            "file": "Intake",
+                            "delivery": "NorthRights",
+                            "partner": "NorthStudio",
+                            "start": 34,
+                            "end": 112,
+                            "sha": "b5c03dff0c7d88cf3e5154e09c8bd2ba064a5e3cfe11124b32c3bde4dd0a35dc"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "track": "caption",
+                    "holders": [
+                      {
+                        "holder": "CityUnit",
+                        "reason": "covered",
+                        "candidates": [
+                          {
+                            "holder": "CityUnit",
+                            "reference": "CityUnit/grant/CityCaptionNext",
+                            "version": 1,
+                            "allowance": 2,
+                            "used": 0,
+                            "origin": {
+                              "file": "Intake",
+                              "delivery": "CityRights",
+                              "partner": "CityUnit",
+                              "start": 768,
+                              "end": 855,
+                              "sha": "a09c82e0ccb2a92963e1bf3957d1ed10c3af9029767b0c51786092166ff47de7"
+                            }
+                          }
+                        ],
+                        "selected": {
+                          "holder": "CityUnit",
+                          "reference": "CityUnit/grant/CityCaptionNext",
+                          "version": 1,
+                          "allowance": 2,
+                          "used": 0,
+                          "origin": {
+                            "file": "Intake",
+                            "delivery": "CityRights",
+                            "partner": "CityUnit",
+                            "start": 768,
+                            "end": 855,
+                            "sha": "a09c82e0ccb2a92963e1bf3957d1ed10c3af9029767b0c51786092166ff47de7"
+                          }
+                        }
+                      },
+                      {
+                        "holder": "NorthStudio",
+                        "reason": "covered",
+                        "candidates": [
+                          {
+                            "holder": "NorthStudio",
+                            "reference": "NorthStudio/grant/CaptionNext",
+                            "version": 1,
+                            "allowance": 2,
+                            "used": 0,
+                            "origin": {
+                              "file": "Intake",
+                              "delivery": "NorthRights",
+                              "partner": "NorthStudio",
+                              "start": 322,
+                              "end": 415,
+                              "sha": "9936f4c74448822ad20a65d40c8e03c1eebacc25d2f1ef307a3b87f625a04c2e"
+                            }
+                          }
+                        ],
+                        "selected": {
+                          "holder": "NorthStudio",
+                          "reference": "NorthStudio/grant/CaptionNext",
+                          "version": 1,
+                          "allowance": 2,
+                          "used": 0,
+                          "origin": {
+                            "file": "Intake",
+                            "delivery": "NorthRights",
+                            "partner": "NorthStudio",
+                            "start": 322,
+                            "end": 415,
+                            "sha": "9936f4c74448822ad20a65d40c8e03c1eebacc25d2f1ef307a3b87f625a04c2e"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "device": {
+                  "group": "DG-Split-01",
+                  "key": "DevSplit01",
+                  "version": 1,
+                  "room": "Gallery",
+                  "outputs": [
+                    "main",
+                    "caption"
+                  ],
+                  "origin": {
+                    "file": "Equipment",
+                    "delivery": "DeviceConfirm",
+                    "partner": "AccessTech",
+                    "start": 35,
+                    "end": 137,
+                    "sha": "254d14ebc7508ecf175443ab8afa119b1562f8146834a21fdd32310a40cd6cba"
+                  }
+                }
+              }
+            ],
+            "end": 175,
+            "selectedCombo": "SplitDual"
+          }
+        ],
+        "joint": true,
+        "selected": "Afternoon",
+        "selectedCombo": "SplitDual",
+        "selectedMode": "split",
+        "usedEdition": "Full",
+        "selectedTracks": [
+          "main",
+          "caption"
+        ],
+        "selectedGroup": "DG-Split-01"
+      }
+    ],
+    "usage": [
+      {
+        "reference": "CityUnit/grant/CityCaptionNext",
+        "count": 1
+      },
+      {
+        "reference": "CityUnit/grant/CityEmbedded",
+        "count": 1
+      },
+      {
+        "reference": "CityUnit/grant/CityMain",
+        "count": 1
+      },
+      {
+        "reference": "NorthStudio/grant/CaptionNext",
+        "count": 1
+      },
+      {
+        "reference": "NorthStudio/grant/EmbeddedClear",
+        "count": 1
+      },
+      {
+        "reference": "NorthStudio/grant/MainFull",
+        "count": 1
+      }
+    ],
+    "deviceUsage": [
+      {
+        "group": "DG-Split-01",
+        "count": 1,
+        "minutes": 30,
+        "requests": [
+          "NextJoint"
+        ]
+      }
+    ],
+    "equipment": {
+      "groups": [
+        {
+          "kind": "device",
+          "key": "DevSplit01",
+          "version": 1,
+          "group": "DG-Split-01",
+          "room": "Gallery",
+          "outputs": [
+            "main",
+            "caption"
+          ],
+          "note": "分路设备组到场并确认实际输出双轨",
+          "received": 50,
+          "origin": {
+            "file": "Equipment",
+            "delivery": "DeviceConfirm",
+            "partner": "AccessTech",
+            "start": 35,
+            "end": 137,
+            "sha": "254d14ebc7508ecf175443ab8afa119b1562f8146834a21fdd32310a40cd6cba"
+          }
+        }
+      ],
+      "loans": [],
+      "decisions": [
+        {
+          "ref": "AccessTech/device/DevSplit01",
+          "received": 50,
+          "origin": {
+            "file": "Equipment",
+            "delivery": "DeviceConfirm",
+            "partner": "AccessTech",
+            "start": 35,
+            "end": 137,
+            "sha": "254d14ebc7508ecf175443ab8afa119b1562f8146834a21fdd32310a40cd6cba"
+          },
+          "outcome": "applied"
+        }
+      ]
+    },
+    "devices": {
+      "groups": [
+        {
+          "kind": "device",
+          "key": "DevSplit01",
+          "version": 1,
+          "group": "DG-Split-01",
+          "room": "Gallery",
+          "outputs": [
+            "main",
+            "caption"
+          ],
+          "note": "分路设备组到场并确认实际输出双轨",
+          "received": 50,
+          "origin": {
+            "file": "Equipment",
+            "delivery": "DeviceConfirm",
+            "partner": "AccessTech",
+            "start": 35,
+            "end": 137,
+            "sha": "254d14ebc7508ecf175443ab8afa119b1562f8146834a21fdd32310a40cd6cba"
+          }
+        }
+      ],
+      "loans": [],
+      "decisions": [
+        {
+          "ref": "AccessTech/device/DevSplit01",
+          "received": 50,
+          "origin": {
+            "file": "Equipment",
+            "delivery": "DeviceConfirm",
+            "partner": "AccessTech",
+            "start": 35,
+            "end": 137,
+            "sha": "254d14ebc7508ecf175443ab8afa119b1562f8146834a21fdd32310a40cd6cba"
+          },
+          "outcome": "applied"
+        }
+      ]
+    },
+    "summary": {
+      "counts": {
+        "allocated": 2,
+        "refused": 0,
+        "received_later": 0
+      },
+      "modes": {
+        "single": 0,
+        "split": 1,
+        "embedded": 1
+      },
+      "combos": [
+        {
+          "key": "embedded:EmbeddedBackup",
+          "count": 1
+        },
+        {
+          "key": "split:SplitDual",
+          "count": 1
+        }
+      ],
+      "affectedRequests": [],
+      "rooms": [
+        {
+          "room": "Gallery",
+          "screenings": 2,
+          "minutes": 60
+        }
+      ]
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import type { Origin } from "../exchange/delivery.js";
-import { contains, intersects } from "../rights/catalogue.js";
+import { contains, intersects, type Use } from "../rights/catalogue.js";
 import { order } from "../rights/check.js";
 import { reference, type Grant, type Hold } from "../rights/filings.js";
 import type { Registry } from "../rights/register.js";
@@ -69,10 +69,12 @@ export class LicenceDesk {
     };
   }
 
-  private holder(rows: Grant[], holder: string, slot: Slot, request: Request): HolderResult {
-    const scoped = rows.filter(row => row.origin.partner === holder && row.track === request.track);
+  private holder(rows: Grant[], holder: string, slot: Slot, film: string, edition: string,
+    track: string, seats: number, requestUse: Use): HolderResult {
+    const scoped = rows.filter(row => row.origin.partner === holder && row.track === track &&
+      row.film === film && row.edition === edition && row.use === requestUse);
     const covering = scoped.filter(row => contains(row, slot));
-    const seating = covering.filter(row => row.seats >= request.seats).sort(grantOrder);
+    const seating = covering.filter(row => row.seats >= seats).sort(grantOrder);
     const viable = seating.map(row => this.evidence(row));
     const selected = viable.find(row => row.used < row.allowance);
     const reason = selected ? "covered" : !scoped.length ? "missing" : !covering.length ? "window" :
@@ -82,14 +84,37 @@ export class LicenceDesk {
       ...(selected ? { selected } : {}) };
   }
 
+  private holdEvidence(location: string, slot: Slot): HoldEvidence[] {
+    return (this.holds.get(location) ?? []).filter(row => intersects(row, slot))
+      .map(row => ({ reference: reference(row), version: row.version, origin: row.origin }))
+      .sort((a, b) => order(a.reference, b.reference));
+  }
+
   inspect(request: Request, slot: Slot) {
     const location = key(request.film, request.edition, slot.room.district, request.use);
     const available = this.grants.get(location) ?? [];
-    const holds = (this.holds.get(location) ?? []).filter(row => intersects(row, slot))
-      .map(row => ({ reference: reference(row), version: row.version, origin: row.origin }))
-      .sort((a, b) => order(a.reference, b.reference));
-    const holders = slot.film.holders.map(holder => this.holder(available, holder, slot, request));
+    const holds = this.holdEvidence(location, slot);
+    const holders = slot.film.holders.map(holder =>
+      this.holder(available, holder, slot, request.film, request.edition, request.track, request.seats, request.use));
     return { holds, holders };
+  }
+
+  /**
+   * Inspects every output track of one combo against the combo's own edition
+   * and slot. Holds are edition/scope specific; every track needs every
+   * co-holder covered. Nothing is consumed here.
+   */
+  inspectTracks(spec: { film: string; edition: string; district: string; use: Use; seats: number },
+    slot: Slot, tracks: readonly string[]) {
+    const location = key(spec.film, spec.edition, spec.district, spec.use);
+    const available = this.grants.get(location) ?? [];
+    const holds = this.holdEvidence(location, slot);
+    const outputs = tracks.map(track => ({
+      track,
+      holders: slot.film.holders.map(holder =>
+        this.holder(available, holder, slot, spec.film, spec.edition, track, spec.seats, spec.use)),
+    }));
+    return { holds, outputs };
   }
 
   commit(holders: HolderResult[]) {

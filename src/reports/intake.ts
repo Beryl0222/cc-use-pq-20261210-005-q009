@@ -45,19 +45,23 @@ function affectedScreenings(report: Report, partner: string, delivery: string) {
   const results = [];
   for (const screening of report.screenings) {
     const usages = [];
-    for (const attempt of screening.attempts) {
+    for (const [index, attempt] of screening.attempts.entries()) {
       const matches = (origin: { partner: string; delivery: string }) =>
         origin.partner === partner && origin.delivery === delivery;
       const holds = (attempt.holds ?? []).filter(row => matches(row.origin)).map(row => row.reference);
       const reviewed = (attempt.holders ?? []).flatMap(row => row.candidates.filter(item => matches(item.origin))
         .map(item => item.reference));
+      const routes = (attempt.routes ?? []).filter(row => matches(row.origin)).map(row => row.reference);
       const selected = screening.selected !== attempt.choice ? [] : (attempt.holders ?? [])
         .flatMap(row => row.selected && matches(row.selected.origin) ? [row.selected.reference] : []);
-      if (holds.length || reviewed.length || selected.length) {
-        usages.push({ choice: attempt.choice, state: attempt.code, holds, reviewed, selected });
+      if (holds.length || reviewed.length || routes.length || selected.length) {
+        usages.push({ choice: attempt.choice, attempt: index, mode: attempt.mode ?? null,
+          device: attempt.device ?? null, edition: attempt.edition ?? null,
+          state: attempt.code, holds, reviewed, routes, selected });
       }
     }
-    if (usages.length) results.push({ request: screening.id, outcome: screening.outcome, usages });
+    if (usages.length) results.push({ request: screening.id, outcome: screening.outcome, note: screening.note,
+      usages });
   }
   return results;
 }

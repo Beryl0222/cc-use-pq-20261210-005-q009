@@ -5,11 +5,13 @@ export interface Room {
   district:string;
   capacity:number;
   tracks:string[];
+  equipment:string[];
 }
 export interface Edition {
   id:string;
   runtime:number;
   tracks:string[];
+  embedded:string[];
 }
 export interface Film {
   id:string;
@@ -17,10 +19,16 @@ export interface Film {
   holders:string[];
   editions:Edition[];
 }
+/** Named playback/split device groups a room can host. */
+export interface Equipment {
+  id:string;
+  tracks:string[];
+}
 export interface Policy {
   festival:string;
   partners:string[];
   rooms:Room[];
+  equipment:Equipment[];
   films:Film[];
 }
 export interface Interval { begin:number; end:number }
@@ -33,9 +41,11 @@ function keys(value:unknown,name:string,min:number,max:number) {
 
 function edition(value:unknown):Edition {
   const source=obj(value,"edition");
-  fields(source,["id","runtime","tracks"],"edition");
-  return {id:id(source.id,"edition"),runtime:integer(source.runtime,"runtime",1,300),
-    tracks:keys(source.tracks,"edition track",1,12)};
+  fields(source,["id","runtime","tracks","embedded"],"edition");
+  const tracks=keys(source.tracks,"edition track",1,12);
+  const embedded=source.embedded===undefined?[]:keys(source.embedded,"embedded track",0,12);
+  if (embedded.some(track=>!tracks.includes(track))) throw new Error("embedded track is not on the edition");
+  return {id:id(source.id,"edition"),runtime:integer(source.runtime,"runtime",1,300),tracks,embedded};
 }
 
 function film(value:unknown, partners:Set<string>):Film {
@@ -49,23 +59,36 @@ function film(value:unknown, partners:Set<string>):Film {
     editions:editions.sort((a,b)=>order(a.id,b.id))};
 }
 
-function room(value:unknown):Room {
+function room(value:unknown, equipment:Set<string>):Room {
   const source=obj(value,"room");
-  fields(source,["id","district","capacity","tracks"],"room");
+  fields(source,["id","district","capacity","tracks","equipment"],"room");
+  const devices=source.equipment===undefined?[]:keys(source.equipment,"room equipment",0,16);
+  if (devices.some(device=>!equipment.has(device))) throw new Error("room lists unregistered equipment");
   return {id:id(source.id,"room"),district:id(source.district,"district"),
-    capacity:integer(source.capacity,"capacity",1,10000),tracks:keys(source.tracks,"room track",1,16)};
+    capacity:integer(source.capacity,"capacity",1,10000),tracks:keys(source.tracks,"room track",1,16),equipment:devices};
+}
+
+function device(value:unknown):Equipment {
+  const source=obj(value,"equipment");
+  fields(source,["id","tracks"],"equipment");
+  return {id:id(source.id,"equipment"),tracks:keys(source.tracks,"equipment track",1,16)};
 }
 
 export function readPolicy(value:unknown):Policy {
   const source=obj(value,"policy");
-  fields(source,["festival","partners","rooms","films"],"policy");
+  fields(source,["festival","partners","rooms","equipment","films"],"policy");
   const partners=keys(source.partners,"partner",1,120);
   const known=new Set(partners);
-  const rooms=list(source.rooms,"rooms",1,50,room);
+  const equipment=source.equipment===undefined?[]:list(source.equipment,"equipment",0,40,device);
+  distinct(equipment.map(row=>row.id),"equipment");
+  const devices=new Set(equipment.map(row=>row.id));
+  const rooms=list(source.rooms,"rooms",1,50,item=>room(item,devices));
   const films=list(source.films,"films",1,250,item=>film(item,known));
   distinct(rooms.map(row=>row.id),"room");
   distinct(films.map(row=>row.id),"film");
-  return {festival:id(source.festival,"festival"),partners,rooms:rooms.sort((a,b)=>order(a.id,b.id)),
+  return {festival:id(source.festival,"festival"),partners,
+    rooms:rooms.sort((a,b)=>order(a.id,b.id)),
+    equipment:equipment.sort((a,b)=>order(a.id,b.id)),
     films:films.sort((a,b)=>order(a.id,b.id))};
 }
 

@@ -4,8 +4,13 @@ import { intakeChanges } from "./intake.js";
 import { fingerprint, readSeal } from "./archive.js";
 
 function location(value: Decision | undefined) {
-  const chosen = value?.attempts.find(row => row.choice === value.selected);
+  const chosen = value?.attempts.find(row => row.choice === value.selected && row.code === "available");
   return chosen ? { room: chosen.room, begin: chosen.begin, end: chosen.end } : null;
+}
+
+function deliveryMode(value: Decision | undefined) {
+  const chosen = value?.attempts.find(row => row.choice === value.selected && row.code === "available");
+  return { mode: chosen?.mode ?? null, edition: chosen?.edition ?? null, device: chosen?.device ?? null };
 }
 
 function disambig(before: Decision, after: Decision) {
@@ -14,6 +19,7 @@ function disambig(before: Decision, after: Decision) {
     return "material";
   }
   if (fingerprint(location(before)) !== fingerprint(location(after))) return "slot";
+  if (fingerprint(deliveryMode(before)) !== fingerprint(deliveryMode(after))) return "output";
   return "evidence";
 }
 

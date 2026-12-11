@@ -1,7 +1,7 @@
 import type { Delivery, Origin, Source } from "../exchange/delivery.js";
 import { distinct,order } from "./check.js";
 import { findEdition,type Policy } from "./catalogue.js";
-import { filing,reference,scope,type Filing,type Grant,type Hold } from "./filings.js";
+import { filing,reference,scope,type Filing,type Grant,type Hold,type Route } from "./filings.js";
 
 interface Reported {
   file:string; partner:string|null; delivery:string|null; received:number|null;
@@ -59,20 +59,41 @@ function qualified(policy:Policy,deliveries:Delivery[]) {
   const decisions:Disposition[]=[];
   const rows:Filing[]=[];
   const areas=new Set(policy.rooms.map(room=>room.district));
+  const known=new Set(policy.partners);
+  const devices=new Map(policy.equipment.map(row=>[row.id,row]));
   for (const delivery of deliveries) for (const row of delivery.entries) {
     const minute=delivery.header!.received;
     let value:Filing|null=null;
     try {
-      value=filing(row,minute);
-      if (value.kind!=="cancel") {
-        const material=findEdition(policy,value.film,value.edition);
-        if (!material || !material.film.holders.includes(value.origin.partner)) {
+      const parsed=filing(row,minute);
+      value=parsed;
+      if (parsed.kind!=="cancel") {
+        const material=findEdition(policy,parsed.film,parsed.edition);
+        if (!material) throw new Error("partner cannot file for this edition");
+        // Grants and holds are exclusive rights, so only a holder may file them.
+        // Output confirmations attest to the actual screening setup, so any
+        // registered partner listed by the handover may file them.
+        if (parsed.kind!=="route" && !material.film.holders.includes(parsed.origin.partner)) {
           throw new Error("partner cannot file for this edition");
         }
-        if (!areas.has(value.district)) throw new Error("district is unregistered");
-        if (value.kind==="grant"&&!material.edition.tracks.includes(value.track)) throw new Error("edition has no such track");
+        if (parsed.kind==="route" && !known.has(parsed.origin.partner)) {
+          throw new Error("unregistered partner cannot confirm output");
+        }
+        if (!areas.has(parsed.district)) throw new Error("district is unregistered");
+        if (parsed.kind==="grant"&&!material.edition.tracks.includes(parsed.track)) throw new Error("edition has no such track");
+        if (parsed.kind==="route") {
+          if (!material.edition.tracks.includes(parsed.track)) throw new Error("edition has no such track");
+          const device=devices.get(parsed.equipment);
+          if (!device) throw new Error("equipment is unregistered");
+          if (!device.tracks.includes(parsed.track)) throw new Error("equipment cannot render that track");
+          if (parsed.mode==="embedded"&&!material.edition.embedded.length) {
+            throw new Error("edition carries no embedded content");
+          }
+          const host=policy.rooms.some(item=>item.district===parsed.district&&item.equipment.includes(parsed.equipment));
+          if (!host) throw new Error("district cannot host that equipment");
+        }
       }
-      rows.push(value);
+      rows.push(parsed);
     } catch(e) {
       if (!(e instanceof Error)) throw e;
       decisions.push({ref:value?reference(value):null,received:minute,origin:row.origin,outcome:"refused",detail:e.message});
@@ -85,7 +106,7 @@ function qualified(policy:Policy,deliveries:Delivery[]) {
 
 interface Position {
   last:Filing;
-  live:Grant|Hold|null;
+  live:Grant|Hold|Route|null;
   originalScope:string;
 }
 
@@ -123,7 +144,7 @@ export function replay(policy:Policy,files:Source[],cutoff:number) {
     else {
       outcome=row.kind==="cancel"?"cancelled":before?"revised":"applied";
       state.set(ref,{last:row,live:row.kind==="cancel"?null:row,
-        originalScope:before?.originalScope??scope(row as Grant|Hold)});
+        originalScope:before?.originalScope??scope(row as Grant|Hold|Route)});
     }
     decisions.push({...detail,outcome});
   }
@@ -131,7 +152,8 @@ export function replay(policy:Policy,files:Source[],cutoff:number) {
   const current=[...state.values()].flatMap(row=>row.live?[row.live]:[]);
   return {sources:received.all,loose:received.loose,decisions,
     grants:current.filter((row):row is Grant=>row.kind==="grant"),
-    holds:current.filter((row):row is Hold=>row.kind==="hold")};
+    holds:current.filter((row):row is Hold=>row.kind==="hold"),
+    routes:current.filter((row):row is Route=>row.kind==="route")};
 }
 
 export type Registry=ReturnType<typeof replay>;

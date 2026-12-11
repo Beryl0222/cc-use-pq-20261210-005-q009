@@ -7,11 +7,19 @@ export interface Option {
   start: number;
 }
 
+/** Auxiliary content played alongside the main track (e.g. captions/description). */
+export interface Auxiliary {
+  track: string;
+  /** Edition that carries the auxiliary track embedded, used when split output fails. */
+  backup?: string;
+}
+
 export interface Request {
   id: string;
   film: string;
   edition: string;
   track: string;
+  aux?: Auxiliary;
   use: Use;
   seats: number;
   received: number;
@@ -28,6 +36,13 @@ export interface Booking extends Interval {
 export interface Programme {
   requests: Request[];
   bookings: Booking[];
+  /** Equipment groups lent to other sessions; they are unavailable even when the room is free. */
+  loans: Loan[];
+}
+
+export interface Loan extends Interval {
+  id: string;
+  equipment: string;
 }
 
 function readChoice(value: unknown): Option {
@@ -40,18 +55,30 @@ function readChoice(value: unknown): Option {
   };
 }
 
+function readAuxiliary(value: unknown): Auxiliary {
+  const source = obj(value, "auxiliary content");
+  fields(source, ["track", "backup"], "auxiliary content");
+  return {
+    track: id(source.track, "auxiliary track"),
+    ...(source.backup === undefined ? {} : { backup: id(source.backup, "auxiliary backup edition") }),
+  };
+}
+
 function readRequest(value: unknown): Request {
   const source = obj(value, "screening request");
-  fields(source, ["id", "film", "edition", "track", "use", "seats", "received", "priority",
+  fields(source, ["id", "film", "edition", "track", "aux", "use", "seats", "received", "priority",
     "earliest", "latest", "choices"], "screening request");
   const choices = list(source.choices, "choices", 1, 30, readChoice);
   distinct(choices.map(choice => choice.id), "choice id within request");
   distinct(choices.map(choice => choice.room + "/" + choice.start), "room and start within request");
+  const aux = source.aux === undefined ? undefined : readAuxiliary(source.aux);
+  if (aux && aux.track === source.track) throw new Error("auxiliary track repeats the main track");
   return {
     id: id(source.id, "request id"),
     film: id(source.film, "film"),
     edition: id(source.edition, "edition"),
     track: id(source.track, "track"),
+    ...(aux ? { aux } : {}),
     use: use(source.use),
     seats: integer(source.seats, "request seats", 1, 10000),
     received: integer(source.received, "request receipt"),
@@ -73,16 +100,28 @@ function readBooking(value: unknown, rooms: Set<string>): Booking {
   };
 }
 
+function readLoan(value: unknown, equipment: Set<string>): Loan {
+  const source = obj(value, "equipment loan");
+  fields(source, ["id", "equipment", "begin", "end"], "equipment loan");
+  const device = id(source.equipment, "loan equipment");
+  if (!equipment.has(device)) throw new Error("loan equipment is unregistered");
+  return { id: id(source.id, "loan id"), equipment: device, ...interval(source.begin, source.end) };
+}
+
 export function readProgramme(value: unknown, policy: Policy): Programme {
   const source = obj(value, "programme");
-  fields(source, ["requests", "bookings"], "programme");
+  fields(source, ["requests", "bookings", "loans"], "programme");
   const rooms = new Set(policy.rooms.map(room => room.id));
+  const devices = new Set(policy.equipment.map(row => row.id));
   const requests = list(source.requests, "requests", 0, 2500, readRequest);
   const bookings = list(source.bookings, "bookings", 0, 5000, value => readBooking(value, rooms));
+  const loans = source.loans === undefined ? [] : list(source.loans, "loans", 0, 5000, value => readLoan(value, devices));
   distinct(requests.map(request => request.id), "request");
   distinct(bookings.map(booking => booking.id), "booking");
+  distinct(loans.map(loan => loan.id), "loan");
   bookings.sort((a, b) => a.begin - b.begin || order(a.room, b.room) || order(a.id, b.id));
-  return { requests, bookings };
+  loans.sort((a, b) => a.begin - b.begin || order(a.equipment, b.equipment) || order(a.id, b.id));
+  return { requests, bookings, loans };
 }
 
 export function requestOrder(a: Request, b: Request) {
@@ -99,12 +138,13 @@ export type SlotCheck =
   | { ok: true; slot: Slot }
   | { ok: false; code: string };
 
-export function resolveSlot(policy: Policy, request: Request, option: Option): SlotCheck {
-  const material = findEdition(policy, request.film, request.edition);
+export function resolveSlot(policy: Policy, request: Request, option: Option, edition = request.edition,
+  track = request.track): SlotCheck {
+  const material = findEdition(policy, request.film, edition);
   if (!material) return { ok: false, code: "edition_unknown" };
   const room = policy.rooms.find(row => row.id === option.room);
   if (!room) return { ok: false, code: "room_unknown" };
-  if (!room.tracks.includes(request.track) || !material.edition.tracks.includes(request.track)) {
+  if (!room.tracks.includes(track) || !material.edition.tracks.includes(track)) {
     return { ok: false, code: "track_unavailable" };
   }
   if (request.seats > room.capacity) return { ok: false, code: "room_capacity" };

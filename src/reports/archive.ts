@@ -55,6 +55,7 @@ export async function compute(input: DeskInputs, cutoff: number) {
       policy: fingerprint(policy),
       programme: fingerprint({
         bookings: programme.bookings,
+        loans: programme.loans,
         requests: programme.requests.slice().sort((a, b) => order(a.id, b.id)),
       }),
       files: sourcesByName(files.sources),

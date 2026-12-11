@@ -7,7 +7,7 @@ import { compute, fingerprint, issue, readSeal, verify } from "../src/reports/ar
 import { compare } from "../src/reports/changes.js";
 import { evidence } from "../src/reports/evidence.js";
 import { inspectIntake } from "../src/reports/intake.js";
-import { choice, fixture, policy, request } from "./fixtures.js";
+import { choice, delivery, fixture, grant, policy, request, route } from "./fixtures.js";
 
 const run = promisify(execFile);
 const cli = (args: string[]) => run(process.execPath, ["dist/src/cli.js", ...args]);
@@ -201,4 +201,149 @@ test("intake inspection distinguishes a declaration without a received delivery"
   assert.equal(intake.findings[0].received, 72);
   assert.equal(intake.findings[0].file, "Intake");
   assert.equal(intake.checksum, current.checksum);
+});
+
+test("an accessible co-screening can be previewed, issued and audited end to end", async t => {
+  const access = {
+    ...policy,
+    rooms: [
+      { id: "Gallery", district: "River", capacity: 60, tracks: ["main", "caption"],
+        equipment: ["MainRig", "CaptionRig", "SpareRig"] },
+      { id: "SmallHall", district: "River", capacity: 18, tracks: ["main"] },
+      { id: "EastHall", district: "East", capacity: 80, tracks: ["caption", "main"] },
+    ],
+    equipment: [
+      { id: "MainRig", tracks: ["main"] },
+      { id: "CaptionRig", tracks: ["caption"] },
+      { id: "SpareRig", tracks: ["main", "caption"] },
+    ],
+    films: [
+      { id: "Reeds", title: "Reeds and canals", holders: ["NorthStudio", "CityUnit"],
+        editions: [
+          { id: "Full", runtime: 30, tracks: ["main", "caption"], embedded: [] },
+          { id: "Open", runtime: 30, tracks: ["main", "caption"], embedded: ["caption"] },
+        ] },
+      { id: "Chalk", title: "Road chalk", holders: ["GuestArchive"],
+        editions: [{ id: "Full", runtime: 25, tracks: ["main"] }] },
+    ],
+  };
+  const city = delivery("CityUnit", "CityAccess", 45, [
+    grant("CityFull"), grant("CityCaption", 1, { track: "caption" }),
+    grant("CityOpen", 1, { edition: "Open" }), grant("CityOpenCaption", 1, { edition: "Open", track: "caption" }),
+  ]);
+  const paths = delivery("NorthStudio", "Paths", 60, [
+    grant("RiverMain", 1, { track: "main" }), grant("RiverCaption", 1, { track: "caption" }),
+    grant("RiverOpenMain", 1, { edition: "Open", track: "main" }),
+    grant("RiverOpenCaption", 1, { edition: "Open", track: "caption" }),
+    route("MainPath", 1, { track: "main", equipment: "MainRig" }),
+    route("CaptionPath", 1, { track: "caption", equipment: "CaptionRig" }),
+    route("SpareEmbedded", 1, { edition: "Open", track: "main", equipment: "SpareRig", mode: "embedded" }),
+  ]);
+  const bytes = Buffer.concat([paths, city]);
+  const work = await fixture({
+    policy: access,
+    bytes,
+    book: { requests: [
+      request("Accessible", { aux: { track: "caption", backup: "Open" },
+        choices: [choice("Slot", 110)] }),
+    ], bookings: [], loans: [
+      { id: "Neighbour", equipment: "MainRig", begin: 100, end: 140 },
+      { id: "Neighbour2", equipment: "CaptionRig", begin: 100, end: 140 },
+    ] },
+  });
+  t.after(work.close);
+  const target = work.local("access.json");
+  const issued = await issue({ ...work.inputs, width: 3 }, 100, target);
+  const decision = issued.report.screenings[0];
+  assert.equal(decision.outcome, "allocated");
+  assert.equal(decision.attempts[0].mode, "split");
+  assert.equal(decision.attempts[0].code, "device_busy");
+  assert.equal(decision.attempts[1].mode, "embedded");
+  assert.equal(decision.attempts[1].code, "available");
+  assert.equal(decision.attempts[1].edition, "Open");
+  assert.equal(decision.attempts[1].device, "SpareRig");
+  assert.match(decision.note ?? "", /embedded backup/);
+  assert.deepEqual(issued.report.summary.equipment, [{ device: "SpareRig", screenings: 1, minutes: 30 }]);
+  assert.deepEqual(issued.report.usage.map(row => row.reference), [
+    "CityUnit/grant/CityOpen", "NorthStudio/grant/RiverOpenMain",
+  ]);
+
+  const citation = await evidence(target, work.inputs.manifest, "Accessible");
+  const cited = citation.records.flatMap(row => row.text.match(/ROUTE|GRANT/g) ?? []);
+  assert.ok(cited.includes("GRANT") && cited.includes("ROUTE"));
+  const audits = await inspectIntake(target, "NorthStudio", "Paths");
+  assert.deepEqual(audits.screenings[0].usages.map(row => [row.mode, row.state]),
+    [["split", "device_busy"], ["embedded", "available"]]);
+  assert.ok(audits.screenings[0].usages[1].routes.includes("NorthStudio/route/SpareEmbedded"));
+
+  await work.json("programme.json", { ...work.programme, loans: [] });
+  const released = await compute(work.inputs, 100);
+  assert.equal(released.screenings[0].attempts[0].code, "available");
+  assert.equal(released.screenings[0].attempts[0].mode, "split");
+  assert.equal(released.screenings[0].attempts[0].device, "MainRig+CaptionRig");
+  assert.equal(released.screenings[0].attempts.length, 1);
+});
+
+test("a later equipment loan re-issues the screening as an output change", async t => {
+  const access = {
+    ...policy,
+    rooms: [
+      { id: "Gallery", district: "River", capacity: 60, tracks: ["main", "caption"],
+        equipment: ["MainRig", "CaptionRig", "SpareRig"] },
+      { id: "SmallHall", district: "River", capacity: 18, tracks: ["main"] },
+      { id: "EastHall", district: "East", capacity: 80, tracks: ["caption", "main"] },
+    ],
+    equipment: [
+      { id: "MainRig", tracks: ["main"] },
+      { id: "CaptionRig", tracks: ["caption"] },
+      { id: "SpareRig", tracks: ["main", "caption"] },
+    ],
+    films: [
+      { id: "Reeds", title: "Reeds and canals", holders: ["NorthStudio", "CityUnit"],
+        editions: [
+          { id: "Full", runtime: 30, tracks: ["main", "caption"], embedded: [] },
+          { id: "Open", runtime: 30, tracks: ["main", "caption"], embedded: ["caption"] },
+        ] },
+      { id: "Chalk", title: "Road chalk", holders: ["GuestArchive"],
+        editions: [{ id: "Full", runtime: 25, tracks: ["main"] }] },
+    ],
+  };
+  const city = delivery("CityUnit", "CityAccess", 45, [
+    grant("CityFull"), grant("CityCaption", 1, { track: "caption" }),
+    grant("CityOpen", 1, { edition: "Open" }), grant("CityOpenCaption", 1, { edition: "Open", track: "caption" }),
+  ]);
+  const paths = delivery("NorthStudio", "Paths", 60, [
+    grant("RiverMain", 1, { track: "main" }), grant("RiverCaption", 1, { track: "caption" }),
+    grant("RiverOpenMain", 1, { edition: "Open", track: "main" }),
+    grant("RiverOpenCaption", 1, { edition: "Open", track: "caption" }),
+    route("MainPath", 1, { track: "main", equipment: "MainRig" }),
+    route("CaptionPath", 1, { track: "caption", equipment: "CaptionRig" }),
+    route("SpareEmbedded", 1, { edition: "Open", track: "main", equipment: "SpareRig", mode: "embedded" }),
+  ]);
+  const work = await fixture({
+    policy: access,
+    bytes: Buffer.concat([paths, city]),
+    book: { requests: [
+      request("Accessible", { aux: { track: "caption", backup: "Open" }, choices: [choice("Slot", 110)] }),
+    ], bookings: [] },
+  });
+  t.after(work.close);
+  const prior = work.local("split.json");
+  const present = work.local("embedded.json");
+  const first = await issue(work.inputs, 100, prior);
+  assert.equal(first.report.screenings[0].attempts[0].mode, "split");
+  await work.json("programme.json", { ...work.programme, loans: [
+    { id: "Neighbour", equipment: "MainRig", begin: 100, end: 140 },
+    { id: "Neighbour2", equipment: "CaptionRig", begin: 100, end: 140 },
+  ] });
+  const second = await issue(work.inputs, 100, present);
+  assert.equal(second.report.screenings[0].attempts[1].mode, "embedded");
+  const changes = await compare(prior, present);
+  assert.deepEqual(changes.screenings.map(row => [row.id, row.change]), [["Accessible", "output"]]);
+  assert.equal(changes.programmeChanged, true);
+  const usage = new Map(changes.licenceUsage.map(row => [row.reference, [row.before, row.after]]));
+  assert.deepEqual(usage.get("NorthStudio/grant/RiverMain"), [1, 0]);
+  assert.deepEqual(usage.get("NorthStudio/grant/RiverCaption"), [1, 0]);
+  assert.deepEqual(usage.get("NorthStudio/grant/RiverOpenMain"), [0, 1]);
+  assert.deepEqual(usage.get("CityUnit/grant/CityOpen"), [0, 1]);
 });

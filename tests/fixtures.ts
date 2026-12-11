@@ -38,11 +38,20 @@ export function hold(key: string, version = 1, opts: { begin?: number; end?: num
 export const cancel = (key: string, version: number, target = "grant") =>
   ["CANCEL", key, String(version), target, "Written cancellation"];
 
+export const route = (key: string, version = 1, opts: {
+  film?: string; edition?: string; district?: string; track?: string; equipment?: string;
+  mode?: string; begin?: number; end?: number; note?: string;
+} = {}) =>
+  ["ROUTE", key, String(version), opts.film ?? "Reeds", opts.edition ?? "Full",
+    opts.district ?? "River", opts.track ?? "main", opts.equipment ?? "MainRig", opts.mode ?? "split",
+    String(opts.begin ?? 100), String(opts.end ?? 190), opts.note ?? "Output confirmed"];
+
 export const delivery = (partner: string, id: string, received: number, rows: string[][], ending = "\r\n") =>
   pack({ partner, id, received }, rows, ending);
 
 export function request(id: string, fields: Partial<{
-  film: string; edition: string; track: string; use: string; seats: number; received: number;
+  film: string; edition: string; track: string; aux: { track: string; backup?: string };
+  use: string; seats: number; received: number;
   priority: number; earliest: number; latest: number; choices: { id: string; room: string; start: number }[];
 }> = {}) {
   return {
@@ -61,10 +70,11 @@ export const city = delivery("CityUnit", "CityOriginal", 45, [grant("CityFull")]
 export const pause = delivery("NorthStudio", "Notice", 83, [hold("Pause")]);
 export const withdrawal = delivery("NorthStudio", "Withdraw", 96, [cancel("Pause", 2, "hold")]);
 
-export async function fixture(overrides: { book?: unknown; bytes?: Buffer; withNotice?: boolean } = {}) {
+export async function fixture(overrides: { book?: unknown; bytes?: Buffer; withNotice?: boolean; policy?: unknown } = {}) {
   const directory = await mkdtemp(join(tmpdir(), "screening-desk-"));
   const local = (name: string) => join(directory, name);
   const json = async (name: string, value: unknown) => writeFile(local(name), JSON.stringify(value) + "\n");
+  const chosenPolicy = overrides.policy ?? policy;
   const programme = overrides.book ?? { requests: [
     request("First"), request("Second", { priority: 2, choices: [choice("Late", 150)] }),
   ], bookings: [] };
@@ -72,13 +82,13 @@ export async function fixture(overrides: { book?: unknown; bytes?: Buffer; withN
   const hasNotice = overrides.withNotice ?? true;
   const manifest = { sources: [{ label: "Intake", file: "receipts.csv",
     ...(hasNotice ? { handover: "handover.json" } : {}) }] };
-  await Promise.all([json("policy.json", policy), json("programme.json", programme), json("manifest.json", manifest),
+  await Promise.all([json("policy.json", chosenPolicy), json("programme.json", programme), json("manifest.json", manifest),
     writeFile(local("receipts.csv"), bytes)]);
   if (hasNotice) {
     const handover = handoverFor(readChunks("Intake", [bytes]), 96);
     await json("handover.json", { schema: "screening-handover/1", ...handover });
   }
-  return { directory, local, json, bytes, policy, programme, manifest, inputs: {
+  return { directory, local, json, bytes, policy: chosenPolicy, programme, manifest, inputs: {
     policy: local("policy.json"), programme: local("programme.json"), manifest: local("manifest.json"), width: 8192,
   }, close: () => rm(directory, { recursive: true, force: true }) };
 }
